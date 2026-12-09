@@ -35,13 +35,28 @@ def clean_up(call_stack, roaming):
 
     
     path = get_path_dict()
-    folder_path = path["sign_path"]
+    sign_path = path["sign_path"]
 
-    if not folder_path.is_dir(): # TODO: #38 put this in the sign function
-        raise NotADirectoryError(f"{folder_path} is not a directory")
+    if not sign_path.is_dir(): # TODO: #38 put this in the sign function
+        raise NotADirectoryError(f"{sign_path} is not a directory")
         
-    for item in folder_path.iterdir():
+    for item in sign_path.iterdir():
+        try:
         
-        item.unlink()
+            item.unlink()
+        except PermissionError:
+            pass
+
+    temp_path = path["temp_path"]
+    
+    if not temp_path.is_dir(): # TODO: #38 put this in the sign function
+            raise NotADirectoryError(f"{temp_path} is not a directory")
+            
+    for item in temp_path.iterdir():
+        try:
+        
+            item.unlink()
+        except PermissionError:
+            pass
 
 

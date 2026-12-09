@@ -41,7 +41,7 @@ def select_local_peer_and_update_metrics(call_stack):
     statement = (
         select(Peer_Table)
         .where(Peer_Table.peer_ID == SetSelfReturn.self)
-        .where(Peer_Table.peer_type == "LP")
+        .where(Peer_Table.peer_type == "ILI")
     )
     with Session(engine) as session:
         results = session.exec(statement)

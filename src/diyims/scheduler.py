@@ -147,7 +147,7 @@ def scheduler_main(call_stack, roaming):
             target=provider_capture_main,
             args=(
                 call_stack,
-                "PP",
+                "PLW",
             ),
         )
         sleep(int(config_dict["submit_delay"]))
@@ -163,7 +163,7 @@ def scheduler_main(call_stack, roaming):
             target=wantlist_capture_submit_main,
             args=(
                 call_stack,
-                "PP",
+                "PLW",
             ),
         )
         sleep(int(config_dict["submit_delay"]))

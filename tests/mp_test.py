@@ -22,7 +22,7 @@ def test_satisfy():
 @pytest.mark.mp
 # @pytest.mark.xdist_group(name="group2")
 def test_capture_providers():
-    provider_capture_main("PP")
+    provider_capture_main("PLW")
 
 
 @pytest.mark.mp

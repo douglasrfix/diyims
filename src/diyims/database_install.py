@@ -46,7 +46,7 @@ def create(call_stack):
         statement = text("PRAGMA journal_mode = WAL;")
         session.exec(statement)
         print("DB Schema creation successful.")
-
+        session.commit()
     #return
 
 
@@ -169,7 +169,7 @@ def init(call_stack):
         id=id,
         signature=signature,
         signature_valid=signature_valid,
-        peer_type="LP",  # local provider peer
+        peer_type="ILI",  # local provider peer
         origin_update_DTS=DTS,
         local_update_DTS=DTS,
         execution_platform=os_platform,
@@ -241,7 +241,7 @@ def init(call_stack):
         id=id,
         signature=signature,
         signature_valid=signature_valid,
-        peer_type="LP",  # local provider peer
+        peer_type="ILI",  # local provider peer
         origin_update_DTS=DTS,
         local_update_DTS=DTS,
         execution_platform=os_platform,

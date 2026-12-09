@@ -68,7 +68,7 @@ def wantlist_capture_submit_main(
     if SetControlsReturn.queues_enabled:
         queue_server = BaseManager(address=("127.0.0.1", q_server_port), authkey=b"abc")
 
-        if peer_type == "PP":
+        if peer_type == "PLW":
             queue_server.register("get_wantlist_submit_queue")
             queue_server.connect()
             in_bound = queue_server.get_wantlist_submit_queue()
@@ -229,7 +229,7 @@ def capture_wantlist_peers(
                 Peer_Table.processing_status == "WLW", # Keep
             )
         )
-        .where(Peer_Table.peer_type != "LP")
+        .where(Peer_Table.peer_type != "ILI")
     )
     with Session(engine) as session:
         results = session.exec(statement)
@@ -393,4 +393,4 @@ if __name__ == "__main__":
     os.environ["DEBUG_ENABLED"] = "0"
     os.environ["CONNECT_ENABLED"] = "0"
 
-    wantlist_capture_submit_main("__main__", "PP")
+    wantlist_capture_submit_main("__main__", "PLW")

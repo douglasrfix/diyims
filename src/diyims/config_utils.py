@@ -14,25 +14,25 @@ from diyims.path_utils import (
 # NOTE: update defaults and provide a set to system defaults function
 
 
-def config_install():
-    aget_scheduler_config_dict()
+def config_install(section: str):
+    #aget_scheduler_config_dict()
 
-    aget_beacon_config_dict()
-    get_config_dict()
-    aget_want_list_config_dict()
-    aget_peer_table_maint_config_dict()
-    aget_publish_config_dict()
-    aget_peer_monitor_config_dict()
-    aget_clean_up_config_dict()
-    aget_metrics_config_dict()
+    #aget_beacon_config_dict()
+    get_config_dict(section)
+    #aget_want_list_config_dict()
+    #aget_peer_table_maint_config_dict()
+    #aget_publish_config_dict()
+    #aget_peer_monitor_config_dict()
+    #aget_clean_up_config_dict()
+    #aget_metrics_config_dict()
 
-    aget_logger_config_dict()
-    aget_logger_server_config_dict()
-    aget_ipfs_config_dict()
-    aget_request_config_dict()
+    #aget_logger_config_dict()
+    #aget_logger_server_config_dict()
+    #aget_ipfs_config_dict()
+    #aget_request_config_dict()
 
-    aget_db_init_config_dict()
-    aget_queue_config_dict()
+    #aget_db_init_config_dict()
+    #aget_queue_config_dict()
 
     #return
 

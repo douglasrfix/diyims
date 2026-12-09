@@ -4,7 +4,7 @@ from pathlib import Path
 
 from rich import print
 
-from diyims.config_utils import config_install
+from diyims.database_install import create
 from diyims.error_classes import (
     InvalidDriveLetterError,
     PreExistingInstallationError,
@@ -13,6 +13,7 @@ from diyims.error_classes import (
 )
 from diyims.path_utils import get_install_template_dict
 from diyims.platform_utils import test_os_platform
+from diyims.temp import test
 
 # TODO: #12 test ipfs agent at install time
 
@@ -24,22 +25,25 @@ def install_main(call_stack, drive_letter, force_install):
     except UnSupportedPlatformError:  # noqa: TRY203
         raise
     call_stack = call_stack + ":install_main"
-    override_drive = "False"
+
+    if (
+            "win32:10" >= os_platform
+            and os_platform.startswith("win32")
+            and force_install is False
+        ):
+            raise UnTestedPlatformError(os_platform)
+        # TODO: create stand alone version that can be run at update time
+        
+    #override_drive = "False"
     if drive_letter != "Default" and os_platform.startswith("win32"):  # noqa: SIM102
         if Path(drive_letter + "/").exists() is not True:
             try:
-                override_drive = os.environ["OVERRIDE_DRIVE"]
+                drive_letter = os.environ["OVERRIDE_DRIVE"]
 
             except KeyError:
                 raise (InvalidDriveLetterError(drive_letter))
 
-    if (
-        "win32:10" >= os_platform
-        and os_platform.startswith("win32")
-        and force_install is False
-    ):
-        raise UnTestedPlatformError(os_platform)
-    # TODO: create stand alone version that can be run at update time
+    
     install_template_dict = get_install_template_dict()
 
     if drive_letter != "Default":  # noqa: SIM102
@@ -53,6 +57,15 @@ def install_main(call_stack, drive_letter, force_install):
             install_template_dict["update_path"] = Path(drive_letter + "/").joinpath(
                 "diyims", "Update"
             )
+            install_template_dict["dist_path"] = Path(drive_letter + "/").joinpath(
+                "diyims", "Dist"
+            )
+            install_template_dict["generic_path"] = Path(drive_letter + "/").joinpath(
+                "diyims", "Generic"
+            )
+            install_template_dict["temp_path"] = Path(drive_letter + "/").joinpath(
+                "diyims", "Temp"
+            )
 
     config_path = install_template_dict["config_path"]
     db_path = install_template_dict["db_path"]
@@ -62,24 +75,26 @@ def install_main(call_stack, drive_letter, force_install):
     want_item_path = install_template_dict["want_item_path"]
     sign_path = install_template_dict["sign_path"]
     update_path = install_template_dict["update_path"]
+    dist_path = install_template_dict["dist_path"]
+    generic_path = install_template_dict["generic_path"]
     temp_path = install_template_dict["temp_path"]
 
     config_file = Path(config_path).joinpath("diyims.ini")
     if config_file.exists():
         raise (PreExistingInstallationError(" "))
 
-    if override_drive != "True":
-        db_path.mkdir(mode=0o777, parents=True, exist_ok=True)
+    db_path.mkdir(mode=0o777, parents=True, exist_ok=True)
 
-        want_item_path.mkdir(mode=0o777, parents=True, exist_ok=True)
-        update_path.mkdir(mode=0o777, parents=True, exist_ok=True)
+    want_item_path.mkdir(mode=0o777, parents=True, exist_ok=True)
+    update_path.mkdir(mode=0o777, parents=True, exist_ok=True)
+    dist_path.mkdir(mode=0o777, parents=True, exist_ok=True)
+    generic_path.mkdir(mode=0o777, parents=True, exist_ok=True)
 
     config_path.mkdir(mode=0o777, parents=True, exist_ok=True)
     log_path.mkdir(mode=0o777, parents=True, exist_ok=True)
     header_path.mkdir(mode=0o777, parents=True, exist_ok=True)
     peer_path.mkdir(mode=0o777, parents=True, exist_ok=True)
     sign_path.mkdir(mode=0o777, parents=True, exist_ok=True)
-    update_path.mkdir(mode=0o777, parents=True, exist_ok=True)
     temp_path.mkdir(mode=0o777, parents=True, exist_ok=True)
 
     db_file = Path(db_path).joinpath("diyims.db")
@@ -106,12 +121,18 @@ def install_main(call_stack, drive_letter, force_install):
     parser["Paths"]["sign_path"] = str(sign_path)
     parser["Files"]["sign_file"] = str(sign_file)
     parser["Paths"]["update_path"] = str(update_path)
+    parser["Paths"]["dist_path"] = str(dist_path)
+    parser["Paths"]["generic_path"] = str(generic_path)
     parser["Paths"]["temp_path"] = str(temp_path)
     parser["Files"]["temp_file"] = str(temp_file)
     with open(config_file, "w") as configfile:
-        parser.write(configfile)
-
-    config_install()
+        parser.write(configfile) # This loads the paths to ini
+        
+    create(call_stack) # using the paths, this creates the db schema
+    test() #  this loads the config table
     print("Installation Complete")
 
     return 0
+
+if __name__ == "__main__":
+    install_main("cli", "Default", False)

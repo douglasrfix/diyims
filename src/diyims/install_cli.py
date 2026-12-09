@@ -1,9 +1,8 @@
 import os
-from typing import Optional
+from typing import Annotated
 
 import typer
 from rich import print
-from typing_extensions import Annotated
 
 from diyims.database_install import create, init
 from diyims.error_classes import (
@@ -23,19 +22,19 @@ app = typer.Typer(no_args_is_help=True, help="Installation activities.")
 @app.command()
 def install(
     drive_letter: Annotated[
-        Optional[str],
-        typer.Option(
+        str | None,
+        typer.Option("--drive_letter",
             help="The drive letter to use if not the default eg 'C:', note the colon.",
             show_default=False,
             rich_help_panel="Install Options",
         ),
     ] = "Default",
     force_install: Annotated[
-        bool, typer.Option(help="Force installation", rich_help_panel="Install Options")
+        bool, typer.Option("--force_install", help="Force installation", rich_help_panel="Install Options")
     ] = False,
     roaming: Annotated[
-        Optional[str],
-        typer.Option(
+        str,
+        typer.Option("--local_alternative",
             help="Set alternate Roaming value.",
             show_default=False,
             rich_help_panel="Install Options",
@@ -50,7 +49,7 @@ def install(
         Microsoft Store which is one option to install Python. Unfortunately, the behavior
         of how the system handles directories is different than if Python was installed from the
         Python.org but there is no method to detect source of the Python installation. An option
-        --force-python has been provided to force the installer to accept the Python installation
+        --force-install has been provided to force the installer to accept the Python installation
         no matter the source.
 
     """
@@ -82,7 +81,7 @@ def install(
 @app.command()
 def create_schema(
     roaming: Annotated[
-        Optional[str],
+        str | None,
         typer.Option(
             help="Set alternate Roaming value.",
             show_default=False,
@@ -110,7 +109,7 @@ def create_schema(
 @app.command()
 def init_database(
     roaming: Annotated[
-        Optional[str],
+        str | None,
         typer.Option(
             help="Set alternate Roaming value.",
             show_default=False,

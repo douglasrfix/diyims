@@ -78,7 +78,7 @@ def provider_capture_main(call_stack: str, peer_type: str) -> None:
         q_server_port = int(config_dict["q_server_port"])
         queue_server = BaseManager(address=("127.0.0.1", q_server_port), authkey=b"abc")
 
-        if peer_type == "PP":
+        if peer_type == "PLW":
             queue_server.register("get_wantlist_submit_queue")
             queue_server.register("get_provider_queue") # for shutdown purposes
             queue_server.connect()
@@ -229,7 +229,7 @@ def capture_providers(
     found = 0
     added = 0
 
-    if peer_type == "PP":
+    if peer_type == "PLW":
         start_DTS = get_DTS()
 
         if debug_enabled:
@@ -343,7 +343,7 @@ def decode_findprovs_structure(
     status_code = 200
     found = 0
     added = 0
-    peer_type = "PP"  # legacy artifact from earlier testing
+    peer_type = "PLW"  # legacy artifact from earlier testing
 
     line_list = []
     for line in response.iter_lines():
@@ -450,4 +450,4 @@ if __name__ == "__main__":
     os.environ["DEBUG_ENABLED"] = "0"
     os.environ["CONNECT_ENABLED"] = "0"
 
-    provider_capture_main("__main__", "PP")
+    provider_capture_main("__main__", "PLW")

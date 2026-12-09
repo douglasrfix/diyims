@@ -45,7 +45,7 @@ def verify_peerID(call_stack) -> dict:
     statement = (
         select(Peer_Table)
         .where(Peer_Table.peer_ID == wait_dict["ID"])
-        .where(Peer_Table.peer_type == "LP")
+        .where(Peer_Table.peer_type == "ILI")
     )
 
     with Session(engine) as session:
@@ -284,7 +284,7 @@ def set_self() -> SetSelfReturn:
     connect_args = {"check_same_thread": False}
     engine = create_engine(sqlite_url, echo=False, connect_args=connect_args)
 
-    statement_1 = select(Peer_Table).where(Peer_Table.peer_type == "LP")
+    statement_1 = select(Peer_Table).where(Peer_Table.peer_type == "ILI")
 
     with Session(engine) as session:
         results = session.exec(statement_1)

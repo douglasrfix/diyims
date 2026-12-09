@@ -55,6 +55,7 @@ def publish_file(
     #os.environ["DIYIMS_ROAMING"] = str(roaming)
     cli_file_add("cmd", file_path)
 
+
 @app.command()
 def install_config_file(
     
@@ -134,7 +135,7 @@ def shutdown_dev(
 
 @app.command()
 def capture_providers():
-    provider_capture_main("cmd", "PP")
+    provider_capture_main("cmd", "PLW")
 
 
 @app.command()

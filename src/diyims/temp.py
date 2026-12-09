@@ -85,10 +85,10 @@ def test():
     {"section": "Peer_Monitor", "key": "wait_time", "value": "600", "comment": ""},
     ]
     
-    stmt = delete(Config)
-    with Session(engine) as session:
-        session.execute(stmt)
-        session.commit()
+    #stmt = delete(Config)
+    #with Session(engine) as session:
+    #    session.execute(stmt)
+    #    session.commit()
     
     with Session(engine) as session:
         session.execute(insert(Config), data["config_file"])

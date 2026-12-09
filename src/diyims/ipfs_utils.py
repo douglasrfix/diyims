@@ -24,7 +24,7 @@ def get_url_dict():
     url_dict["dis_connect"] = "http://127.0.0.1:5001/api/v0/swarm/disconnect"
     url_dict["peering_add"] = "http://127.0.0.1:5001/api/v0/swarm/peering/add"
     url_dict["peering_remove"] = (
-        "http://127.0.0.1:5001/api/v0/swarm/peering/rm"  # NOTE: config enable of peering
+        "http://127.0.0.1:5001/api/v0/swarm/peering/rm"
     )
 
     return url_dict

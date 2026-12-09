@@ -19,6 +19,7 @@ from diyims.logger_utils import add_log
 from diyims.path_utils import get_path_dict, get_unique_file
 from diyims.requests_utils import execute_request
 from diyims.security_utils import verify_peer_row_from_cid
+from diyims.sqlmodels import Peer_Entry_Stream, Peer_Table
 
 
 def wantlist_capture_process_main(Args: WantlistCaptureProcessMainArgs) -> str: # process startup limitation
@@ -41,7 +42,7 @@ def submitted_wantlist_process_for_peer(
     provider_peer_table_row: dict,
     SetControlsReturn: SetControlsReturn,
 ) -> str:
-    from diyims.sqlmodels import Peer_Table
+    
 
     call_stack = call_stack + ":submitted_wantlist_process_for_peer"
     path_dict = get_path_dict()
@@ -97,7 +98,7 @@ def submitted_wantlist_process_for_peer(
         
         queue_server.connect()
         
-        if peer_type == "PP":
+        if peer_type == "PLW":
         
             # queue_server.connect()
             in_bound = queue_server.get_wantlist_process_queue()
@@ -239,7 +240,7 @@ def submitted_wantlist_process_for_peer(
                 break
 
             if (
-                peer_type == "PP"
+                peer_type == "PLW"
             ):  # TODO: reorg filter want list to separate db and processing
                 status_code, peer_verified = filter_wantlist(
                     call_stack,
@@ -290,9 +291,9 @@ def submitted_wantlist_process_for_peer(
             break  #  != WLX
 
     if (
-        zero_sample_count < max_zero_sample_count and peer_type == "PP"
+        zero_sample_count < max_zero_sample_count and peer_type == "PLW"
     ):  # sampling interval completed
-        # set from WLX to WLR so sampling will be continued for PP
+        # set from WLX to WLR so sampling will be continued for PLW
 
         statement = select(Peer_Table).where(Peer_Table.peer_ID == provider_peer_ID)
         with Session(engine) as session:
@@ -665,7 +666,7 @@ def filter_wantlist(
                                     provider_peer_ID,
                                 )
                             )
-                            
+                            DTS=get_DTS()
                             peer_table_row.IPNS_name = peer_row_verify_dict["IPNS_name"]
                             peer_table_row.id = peer_row_verify_dict["id"]
                             peer_table_row.signature = peer_row_verify_dict["signature"]
@@ -675,7 +676,7 @@ def filter_wantlist(
                             peer_table_row.origin_update_DTS = peer_row_verify_dict[
                                 "origin_update_DTS"
                             ]
-                            peer_table_row.local_update_DTS = get_DTS()
+                            peer_table_row.local_update_DTS = DTS
                             peer_table_row.execution_platform = peer_row_verify_dict[
                                 "execution_platform"
                             ]
@@ -687,9 +688,18 @@ def filter_wantlist(
                             ]
                             peer_table_row.processing_status = "NPC"
                             peer_table_row.agent = peer_row_verify_dict["agent"]
+                            peer_entry_stream_row = Peer_Entry_Stream(
+                                target_peer_ID= provider_peer_ID,
+                                source_peer_ID=self,
+                                local_insert_DTS=DTS,
+                                origin_insert_DTS=DTS,
+                                local_peer_type="PLW"
+                                
+                            )
 
                             with Session(engine) as session:
                                 session.add(peer_table_row)
+                                session.add(peer_entry_stream_row)
                                 session.commit()
                                 session.refresh(peer_table_row)
 
@@ -734,9 +744,9 @@ def filter_wantlist(
                                     )
                                 return status_code, peer_verified
 
-                            DTS = get_DTS()
+                            #DTS = get_DTS()
 
-                            # if peer_type == "PP":
+                            # if peer_type == "PLW":
                             object_type = "provider_peer_entry"  # comes from want list processing one entry per peer row
                             # else:
                             #    object_type = "remote_peer_entry"  # comes from peer monitor processing one entry per peer row
@@ -845,11 +855,11 @@ if __name__ == "T":
     config_dict = get_config_dict('Want_list')
     peer_table_dict = {}
     peer_table_dict["peer_ID"] = "12D3KooWRwJtRqZQcvThkq2dU5ZbrS5zj6grE8rf4swG7NeFC3dH"
-    peer_table_dict["peer_type"] = "PP"
+    peer_table_dict["peer_type"] = "PLW"
 
     Args = WantlistCaptureProcessMainArgs(
         call_stack="__main__",
-        peer_type="PP",
+        peer_type="PLW",
         want_list_config_dict=config_dict,
         peer_table_dict=peer_table_dict,
         queues_enabled=0,

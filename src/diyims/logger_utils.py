@@ -124,7 +124,7 @@ def get_logger_server(file, peer_type):
 
 def get_logger_task(peer_type, peer_ID):
     queue_server = BaseManager(address=("127.0.0.1", 50000), authkey=b"abc")
-    if peer_type == "PP":
+    if peer_type == "PLW":
         queue_server.register("get_provider_server_queue")
         queue_server.connect()
         server_queue = queue_server.get_provider_server_queue()
@@ -158,7 +158,7 @@ def logger_server_main(peer_type):
         peer_type,
     )
     queue_server = BaseManager(address=("127.0.0.1", 50000), authkey=b"abc")
-    if peer_type == "PP":
+    if peer_type == "PLW":
         queue_server.register("get_provider_server_queue")
         queue_server.connect()
         server_queue = queue_server.get_provider_server_queue()

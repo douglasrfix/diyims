@@ -126,3 +126,11 @@ class Config(SQLModel, table=True):
     key: str = Field(primary_key=True)
     value: str
     comment: str | None
+
+class Peer_Entry_Stream(SQLModel, table=True):
+    target_peer_ID: str = Field(primary_key=True) #Provider PeerID
+    source_peer_ID: str = Field(primary_key=True) #PeerID where peer type was PLW when discovered with status of NCP
+    local_insert_DTS: str = Field(primary_key=True)
+    origin_insert_DTS: str | None # when peer of peer type PLW was discovered with status NCP
+    local_peer_type: str
+    

@@ -1,5 +1,7 @@
 import os
 from datetime import datetime
+
+#from doctest import debug
 from multiprocessing.managers import BaseManager
 from queue import Empty
 from time import sleep
@@ -29,21 +31,24 @@ def wantlist_capture_submit_main(
     config_dict = get_config_dict('Want_List')
 
     SetControlsReturn = set_controls(call_stack, config_dict)
+    logging_enabled = SetControlsReturn.logging_enabled
+    debug_enabled = SetControlsReturn.debug_enabled
+    queues_enabled = SetControlsReturn.queues_enabled
     wait_before_startup = int(config_dict["wait_before_startup"])
-    if SetControlsReturn.debug_enabled:
+    
+    if logging_enabled or debug_enabled:
         add_log(
             process=call_stack,
-            peer_type="status",
+            peer_type="info",
             msg=f"Waiting for {wait_before_startup} seconds before startup.",
         )
     sleep(wait_before_startup)
 
-    if SetControlsReturn.logging_enabled:
-        add_log(
-            process=call_stack,
-            peer_type="status",
-            msg="Want List Capture main startup.",
-        )
+    add_log(
+        process=call_stack,
+        peer_type="status",
+        msg="Want List Capture main startup.",
+    )
 
     # config_dict = get_want_list_config_dict()
 
@@ -55,17 +60,17 @@ def wantlist_capture_submit_main(
 
     max_intervals = int(config_dict["max_intervals"])
     wait_for_new_peer = 60 * int(config_dict["wait_for_new_peer_minutes"])
-    if SetControlsReturn.debug_enabled:
+    if logging_enabled or debug_enabled:
         add_log(
             process=call_stack,
-            peer_type="status",
+            peer_type="info",
             msg=f"Shutdown target {target_DT} or {max_intervals} intervals.",
         )
     interval_count = 1
     total_peers_processed = 0
     q_server_port = int(config_dict["q_server_port"])
 
-    if SetControlsReturn.queues_enabled:
+    if queues_enabled:
         queue_server = BaseManager(address=("127.0.0.1", q_server_port), authkey=b"abc")
 
         if peer_type == "PLW":
@@ -89,11 +94,11 @@ def wantlist_capture_submit_main(
             break
 
         # find any available peers that were previously captured before waiting for new ones
-        log_string = f"Entering peer selection for Want List processing interval count {interval_count}."
-        if SetControlsReturn.debug_enabled:
+        log_string = f"Entering peer selection for Want List processing for {interval_count}."
+        if debug_enabled:
             add_log(
                 process=call_stack,
-                peer_type="status",
+                peer_type="info",
                 msg=log_string,
             )
         start_DTS = get_DTS()
@@ -104,14 +109,14 @@ def wantlist_capture_submit_main(
             pool,
             SetControlsReturn,
         )
-        if SetControlsReturn.debug_enabled:
+        if debug_enabled or logging_enabled:
             stop_DTS = get_DTS()
             start = datetime.fromisoformat(start_DTS)
             stop = datetime.fromisoformat(stop_DTS)
             duration = stop - start
             add_log(
                 process=call_stack,
-                peer_type="status",
+                peer_type="info",
                 msg=f"capture_wantlist_peers completed in {duration} seconds with {status_code}.",
             )
 
@@ -120,26 +125,26 @@ def wantlist_capture_submit_main(
 
         if status_code == 200:
             total_peers_processed += peers_processed
-            log_string = f"For interval {interval_count}, {peers_processed} peers processed for {peer_type} type peers submitted for Want List processing."
-            if SetControlsReturn.logging_enabled:
+            log_string = f"For interval {interval_count}, {peers_processed} peers processed for {peer_type} type peers captured for Want List processing."
+            if debug_enabled or logging_enabled:
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="info",
                     msg=log_string,
                 )
-            if SetControlsReturn.logging_enabled:
+            if debug_enabled:
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="info",
                     msg=f"Entering Interval wait for {wait_for_new_peer} seconds.",
                 )
             try:
-                if SetControlsReturn.queues_enabled:
+                if queues_enabled:
                     log_string = in_bound.get(timeout=wait_for_new_peer)
-                    if SetControlsReturn.debug_enabled:
+                    if debug_enabled:
                         add_log(
                             process=call_stack,
-                            peer_type="status",
+                            peer_type="info",
                             msg=f"{log_string} received from provider capture.",
                         )
 
@@ -156,19 +161,19 @@ def wantlist_capture_submit_main(
             current_DT = datetime.now()
 
         elif status_code == 401:
-            if SetControlsReturn.debug_enabled:
+            if debug_enabled:
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="debug",
                     msg=f"Capture wantlist peers failed with {status_code}.",
                 )
             try:
-                if SetControlsReturn.queues_enabled:
+                if queues_enabled:
                     log_string = in_bound.get(timeout=wait_for_new_peer)
-                    if SetControlsReturn.debug_enabled:
+                    if debug_enabled:
                         add_log(
                             process=call_stack,
-                            peer_type="status",
+                            peer_type="info",
                             msg=f"{log_string} received from provider capture.",
                         )
 
@@ -185,20 +190,20 @@ def wantlist_capture_submit_main(
             current_DT = datetime.now()
 
         else:
-            if SetControlsReturn.debug_enabled:
+            if debug_enabled:
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="debug",
                     msg=f"Capture wantlist peers failed with {status_code}.",
                 )
 
-    if SetControlsReturn.debug_enabled:
+    if debug_enabled or logging_enabled:
         add_log(
             process=call_stack,
-            peer_type="status",
+            peer_type="info",
             msg=f"{total_peers_processed} {peer_type} total peers submitted for Want List  processing.",
         )
-    if SetControlsReturn.debug_enabled:
+    if debug_enabled:
         add_log(
             process=call_stack,
             peer_type="status",
@@ -214,6 +219,9 @@ def capture_wantlist_peers(
 ) -> tuple[str, int]:
     call_stack = call_stack + ":capture_wantlist_peers"
     path_dict = get_path_dict()
+    single_thread = SetControlsReturn.single_thread
+    logging_enabled = SetControlsReturn.logging_enabled
+    debug_enabled = SetControlsReturn.debug_enabled
     sqlite_file_name = path_dict["db_file"]
     sqlite_url = f"sqlite:///{sqlite_file_name}"
     connect_args = {"check_same_thread": False}
@@ -271,7 +279,7 @@ def capture_wantlist_peers(
         peer_table_row_dict = jsonable_encoder(peer_table_row)
         # peer_table_row_dict = dict(peer_table_row)
 
-        start_DTS = get_DTS()
+        
         Args = WantlistCaptureProcessMainArgs(
             call_stack=call_stack,
             want_list_config_dict=want_list_config_dict,
@@ -280,26 +288,28 @@ def capture_wantlist_peers(
             set_controls_return=SetControlsReturn,
         )
 
-        if SetControlsReturn.single_thread:  # partial implementation
+        if single_thread:  # partial implementation
+            start_DTS = get_DTS()
             status_code = wantlist_capture_process_main(Args)
-            if SetControlsReturn.logging_enabled:
+            if logging_enabled:
                 stop_DTS = get_DTS()
                 start = datetime.fromisoformat(start_DTS)
                 stop = datetime.fromisoformat(stop_DTS)
                 duration = stop - start
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="info",
                     msg=f"wantlist_capture_process_main completed in {duration} seconds with {status_code}.",
                 )
 
             if status_code != 200:
-                if SetControlsReturn.debug_enabled:
+                if debug_enabled:
                     add_log(
                         process=call_stack,
-                        peer_type="status",
-                        msg=f"Want List capture process failed for {peer_ID}.",
+                        peer_type="debug",
+                        msg=f"Want List capture process failed for {peer_ID} with status code {status_code}.",
                     )
+                peers_processed += 1
                 '''    
                 if status_code == 410:  # ?????????????????????????????????????
                     statement = select(Peer_Address).where(

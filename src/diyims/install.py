@@ -5,6 +5,7 @@ from pathlib import Path
 from rich import print
 
 from diyims.database_install import create
+from diyims.database_utils import sync_ipfs_agent_table
 from diyims.error_classes import (
     InvalidDriveLetterError,
     PreExistingInstallationError,
@@ -13,7 +14,7 @@ from diyims.error_classes import (
 )
 from diyims.path_utils import get_install_template_dict
 from diyims.platform_utils import test_os_platform
-from diyims.temp import test
+from diyims.temp import install_files, load_config
 
 # TODO: #12 test ipfs agent at install time
 
@@ -78,9 +79,11 @@ def install_main(call_stack, drive_letter, force_install):
     dist_path = install_template_dict["dist_path"]
     generic_path = install_template_dict["generic_path"]
     temp_path = install_template_dict["temp_path"]
+    home_path = install_template_dict["home_path"]
+    path_type = install_template_dict["path_type"]
 
     config_file = Path(config_path).joinpath("diyims.ini")
-    if config_file.exists():
+    if config_file.exists() and force_install == False:
         raise (PreExistingInstallationError(" "))
 
     db_path.mkdir(mode=0o777, parents=True, exist_ok=True)
@@ -125,11 +128,15 @@ def install_main(call_stack, drive_letter, force_install):
     parser["Paths"]["generic_path"] = str(generic_path)
     parser["Paths"]["temp_path"] = str(temp_path)
     parser["Files"]["temp_file"] = str(temp_file)
+    parser["Paths"]["home_path"] = str(home_path)
+    parser["Paths"]["path_type"] = str(path_type)
     with open(config_file, "w") as configfile:
         parser.write(configfile) # This loads the paths to ini
         
     create(call_stack) # using the paths, this creates the db schema
-    test() #  this loads the config table
+    load_config() #  this loads the config table
+    sync_ipfs_agent_table() # load agents
+    install_files()
     print("Installation Complete")
 
     return 0

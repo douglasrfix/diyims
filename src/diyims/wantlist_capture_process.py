@@ -46,6 +46,7 @@ def submitted_wantlist_process_for_peer(
 
     call_stack = call_stack + ":submitted_wantlist_process_for_peer"
     path_dict = get_path_dict()
+    debug_enabled = SetControlsReturn.debug_enabled
     sqlite_file_name = path_dict["db_file"]
     sqlite_url = f"sqlite:///{sqlite_file_name}"
     connect_args = {"check_same_thread": False}
@@ -54,16 +55,17 @@ def submitted_wantlist_process_for_peer(
     peer_type = provider_peer_table_row["peer_type"]
     provider_peer_ID = provider_peer_table_row["peer_ID"]
 
-    log_string = (
-        f"Want list capture for {provider_peer_ID} and type {peer_type} started."
-    )
+    
 
     SetSelfReturn = set_self()
     self = SetSelfReturn.self
-    if SetControlsReturn.debug_enabled:
+    log_string = (
+        f"Want list capture for {provider_peer_ID} and type {peer_type} started."
+    )
+    if debug_enabled:
         add_log(
             process=call_stack,
-            peer_type="status",
+            peer_type="info",
             msg=log_string,
         )
 
@@ -104,9 +106,9 @@ def submitted_wantlist_process_for_peer(
             in_bound = queue_server.get_wantlist_process_queue()
             # out_bound = None
         
-            max_zero_sample_count = int(
-                want_list_config_dict["provider_zero_sample_count"]
-            )
+            #max_zero_sample_count = int(
+            #    want_list_config_dict["provider_zero_sample_count"]
+            #)
 
             # peer_table_dict["processing_status"] = "WLR"
 
@@ -146,7 +148,7 @@ def submitted_wantlist_process_for_peer(
 
         peer_table_row_dict = jsonable_encoder(peer_table_row)
         if (
-            peer_table_row_dict["processing_status"] == "WLRX" # keep
+            peer_table_row_dict["processing_status"] == "WLRX" # keep # This test is an artifact of multi threading
             or peer_table_row_dict["processing_status"] == "WLWX" #keep
             #or peer_table_row_dict["processing_status"] == "WLWFX"
         ):
@@ -161,7 +163,7 @@ def submitted_wantlist_process_for_peer(
                 break
 
             if status_code != 200 and status_code != 401:  # (no key returned)
-                if SetControlsReturn.debug_enabled:
+                if debug_enabled:
                     add_log(
                         process=call_stack,
                         peer_type="status",
@@ -228,7 +230,7 @@ def submitted_wantlist_process_for_peer(
             samples += 1
 
             log_string = f"another sample in {samples} samples for {provider_peer_ID} of type {peer_type}."
-            if SetControlsReturn.debug_enabled:
+            if debug_enabled:
                 add_log(
                     process=call_stack,
                     peer_type="status",
@@ -311,7 +313,7 @@ def submitted_wantlist_process_for_peer(
             session.refresh(peer_table_row)
 
     log_string = f"In {samples} samples, {total_found} found, {total_added} added, {total_updated} updated and NCW {NCW_count} count for {provider_peer_ID}"
-    if SetControlsReturn.debug_enabled:
+    if debug_enabled:
         add_log(
             process=call_stack,
             peer_type="status",
@@ -322,7 +324,7 @@ def submitted_wantlist_process_for_peer(
         f"Want list capture for {provider_peer_ID} and type {peer_type} completed."
     )
 
-    if SetControlsReturn.debug_enabled:
+    if debug_enabled:
         add_log(
             process=call_stack,
             peer_type="status",
@@ -344,7 +346,7 @@ def capture_peer_want_list_by_id(
     added = 0
     updated = 0
     # status_code = 800
-
+    ## connect here ????? #FIXME:
     provider_peer_ID = peer_row_dict["peer_ID"]
     param = {"peer": peer_row_dict["peer_ID"]}
     _response, status_code, response_dict = (
@@ -365,18 +367,18 @@ def capture_peer_want_list_by_id(
 
     if status_code == 200:
         log_string = f"Want list capture for {provider_peer_ID} results {response_dict} completed with {status_code}."
-        if debug_enabled:
+        if logging_enabled or debug_enabled:
             add_log(
                 process=call_stack,
-                peer_type="status",
+                peer_type="info",
                 msg=log_string,
             )
         if str(response_dict["Keys"]) == "None":
-            if debug_enabled:
+            if debug_enabled or logging_enabled:
                 log_string = f"Want list capture for {provider_peer_ID} results {response_dict} completed with keys = None."
                 add_log(
                     process=call_stack,
-                    peer_type="status",
+                    peer_type="info",
                     msg=log_string,
                 )
             status_code = 401
@@ -395,13 +397,13 @@ def capture_peer_want_list_by_id(
                     add_log(
                         process=call_stack,
                         peer_type="status",
-                        msg=f"Want List decode for {provider_peer_ID} failed with {provider_peer_ID}.",
+                        msg=f"Want List decode for {provider_peer_ID} failed with {status_code}.",
                     )
     else:
-        if debug_enabled:
+        if debug_enabled or logging_enabled:
             add_log(
                 process=call_stack,
-                peer_type="status",
+                peer_type="info",
                 msg=f"Get want list for {provider_peer_ID} failed with {status_code}.",
             )
     return status_code, found, added, updated

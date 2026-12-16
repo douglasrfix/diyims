@@ -12,10 +12,9 @@ from diyims.general_utils import (
     get_DTS,
     #set_controls,
     set_self,
-    verify_peerID,
 )
 from diyims.header_utils import ipfs_header_add
-from diyims.ipfs_utils import get_url_dict
+from diyims.ipfs_utils import get_url_dict, wait_on_ipfs
 from diyims.logger_utils import add_log
 from diyims.path_utils import get_path_dict, get_unique_file
 from diyims.platform_utils import get_python_version, test_os_platform
@@ -36,7 +35,7 @@ def select_local_peer_and_update_metrics(call_stack):
     connect_args = {"check_same_thread": False}
     engine = create_engine(sqlite_url, echo=False, connect_args=connect_args)
     status_code = 200
-    wait_dict = verify_peerID(call_stack)
+    wait_dict = wait_on_ipfs(call_stack)
     IPFS_agent = wait_dict["AgentVersion"]
     statement = (
         select(Peer_Table)

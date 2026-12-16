@@ -11,6 +11,13 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from time import sleep
 
+from requests.exceptions import (
+    #ConnectionError,
+    ConnectTimeout,
+    HTTPError,
+    ReadTimeout,
+    RequestException,
+)
 from sqlmodel import Session, col, create_engine, select
 
 from diyims.config_utils import get_config_dict
@@ -362,7 +369,7 @@ def clean_up(
                     call_stack=call_stack,
                     http_500_ignore=True,
                 )
-            except CommunicationsError as e:
+            except HTTPError as e:
                 
                 add_log(
                     process=call_stack,

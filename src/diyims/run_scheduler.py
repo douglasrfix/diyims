@@ -1,6 +1,7 @@
-from diyims.scheduler import scheduler_main
-from multiprocessing import set_start_method, freeze_support
 import os
+from multiprocessing import freeze_support, set_start_method
+
+from diyims.scheduler import scheduler_main
 
 freeze_support()
 set_start_method("spawn")

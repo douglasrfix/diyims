@@ -1,0 +1,6 @@
+PATH=/home/douglasrfix:/usr/local/bin:/usr/bin:/bin
+@reboot run_ipfs.sh
+@reboot run_diyims.sh
+0 23 * * 0 shutdown_diyims.sh
+10 23 * * 0 shutdown_ipfs.sh
+15 23 * * 0 sudo reboot

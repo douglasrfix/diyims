@@ -24,7 +24,7 @@ from diyims.proto_publish import (
 from diyims.provider_capture import provider_capture_main
 from diyims.queue_server import queue_main
 from diyims.scheduler import scheduler_main
-from diyims.temp import complete_publish_config_table, test
+from diyims.temp import complete_publish_config_table, install_files, load_config
 from diyims.wantlist_capture_submit import wantlist_capture_submit_main
 
 # from diyims.test import test
@@ -60,7 +60,14 @@ def publish_file(
 def install_config_file(
     
 ):
-    test()
+    load_config()
+
+@app.command()
+def refresh_files(
+    
+):
+    install_files()
+
 
 @app.command()
 def publish_config_file(

@@ -12,7 +12,13 @@ import os
 from time import sleep
 
 import requests
-from requests.exceptions import ConnectTimeout, HTTPError, ReadTimeout, RequestException
+from requests.exceptions import (
+    #ConnectionError,
+    ConnectTimeout,
+    HTTPError,
+    ReadTimeout,
+    RequestException,
+)
 
 from diyims.config_utils import get_config_dict, get_url_dict
 
@@ -124,6 +130,7 @@ def execute_request(url_key: str, **kwargs):
                 r.raise_for_status()
                 status_code = r.status_code
                 response_ok = True
+                
         except ConnectTimeout as e:
             status_code = 601
             if logging_enabled:
@@ -133,11 +140,14 @@ def execute_request(url_key: str, **kwargs):
                     msg=f"{url_key} after {connect_retry} failing with {e}",
                 )
 
-            sleep(int(value_dict["connect_retry_delay"]))
+            #sleep(int(value_dict["connect_retry_delay"]))
             r = None
             connect_retry += 1
-            if connect_retry > 0:
+            if connect_retry < int(value_dict["connect_retries"]):
                 sleep(int(value_dict["connect_retry_delay"]))
+            else:
+                raise
+                
         except ReadTimeout as e:
             status_code = 602
             if logging_enabled:
@@ -149,8 +159,11 @@ def execute_request(url_key: str, **kwargs):
 
             r = None
             connect_retry += 1
-            if connect_retry > 0:
+            if connect_retry < int(value_dict["connect_retries"]):
                 sleep(int(value_dict["connect_retry_delay"]))
+            else:
+                raise
+                
         except HTTPError as e:
             status_code = r.status_code
             if ignore_500:
@@ -169,9 +182,31 @@ def execute_request(url_key: str, **kwargs):
                         msg=f"{url_key} after {connect_retry} failing with {e}",
                     )
                 connect_retry += 1
-                if connect_retry > 0:
+                if connect_retry < int(value_dict["connect_retries"]):
                     sleep(int(value_dict["connect_retry_delay"]))
-        except RequestException as e:
+                else:
+                    raise
+                    
+        except requests.exceptions.ConnectionError as e:
+            #print(e)
+            status_code = 600
+            if logging_enabled:
+                add_log(
+                    process=call_stack,
+                    peer_type=f"comm_status {status_code}",
+                    msg=f"{url_key} after {connect_retry} failing with {e}",
+                )
+            connect_retry += 1
+            r = None
+            if connect_retry < int(value_dict["connect_retries"]):
+                sleep(int(value_dict["connect_retry_delay"]))
+            else:
+                raise
+            #raise
+        #except ConnectionError:
+        #    raise
+        except RequestException as e: # comes last as clean upclear
+            
             status_code = 700
             if logging_enabled:
                 add_log(
@@ -181,8 +216,11 @@ def execute_request(url_key: str, **kwargs):
                 )
             request_retry += 1
             r = None
-            if connect_retry > 0:
+            if request_retry < int(value_dict["request_retries"]):
                 sleep(int(value_dict["request_retry_delay"]))
+            else:
+                raise
+        
     if not response_ok:
         response_dict = {}
         r = None

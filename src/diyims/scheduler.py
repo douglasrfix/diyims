@@ -2,6 +2,14 @@
 from multiprocessing import Process, freeze_support, set_start_method
 from time import sleep
 
+from requests.exceptions import (
+    #ConnectionError,
+    #ConnectTimeout,
+    #HTTPError,
+    #ReadTimeout,
+    RequestException,
+)
+
 from diyims.beacon import beacon_main
 from diyims.clean_up import clean_up
 from diyims.config_utils import get_config_dict
@@ -15,8 +23,8 @@ from diyims.general_utils import (
     reset_shutdown,
     set_controls,
     start_up_provide,
-    verify_peerID,
 )
+from diyims.ipfs_utils import wait_on_ipfs
 from diyims.logger_utils import add_log
 from diyims.monitor_peer_publishing import monitor_peer_publishing_main
 from diyims.provider_capture import provider_capture_main
@@ -36,12 +44,16 @@ def scheduler_main(call_stack, roaming):
     SetControlsReturn = set_controls(call_stack, config_dict)
 
     try:
-        verify_peerID(call_stack)
+        wait_on_ipfs(call_stack)
+    except ConnectionError:  # noqa: TRY203
+        raise
     except UnSupportedIPFSVersionError:  # noqa: TRY203
         raise
     except CommunicationsError:  # noqa: TRY203
         raise
     except IPFSIDDoesNotMatchPeerTableID:  # noqa: TRY203
+        raise
+    except RequestException:  # noqa: TRY203
         raise
 
     wait_seconds = int(config_dict["wait_before_startup"])
@@ -266,6 +278,6 @@ if __name__ == "__main__":
     set_start_method("spawn")
     # monkeypatch.setenv("DIYIMS_ROAMING", "RoamingDev")
     scheduler_main(
-        "cmd",
+        "script",
         "Roaming",
     )

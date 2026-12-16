@@ -37,14 +37,12 @@ def test_ipfs_version(call_stack, response_dictionary):
     from sqlalchemy.exc import NoResultFound
     from sqlmodel import Session, create_engine, select
 
-    from diyims.database_utils import sync_ipfs_agent_table
     from diyims.error_classes import UnSupportedIPFSVersionError
 
     # import requests
     from diyims.path_utils import get_path_dict
     from diyims.sqlmodels import IPFS_Agents
 
-    sync_ipfs_agent_table()
     # url_dict = get_url_dict()
     call_stack = call_stack + "test_ipfs_version"
 
@@ -113,26 +111,49 @@ def force_purge(call_stack):
 
 
 def wait_on_ipfs(call_stack):
-    from time import sleep
+    #from time import sleep
 
-    from diyims.config_utils import get_config_dict
+    from requests.exceptions import (
+        ConnectionError,
+        #ConnectTimeout,
+        #HTTPError,
+        #ReadTimeout,
+        RequestException,
+    )
+
+    #from diyims.config_utils import get_config_dict
     from diyims.error_classes import CommunicationsError, UnSupportedIPFSVersionError
+
+    #from diyims.logger_utils import add_log
     from diyims.requests_utils import execute_request
 
     call_stack = call_stack + "wait_on_ipfs"
 
-    config_dict = get_config_dict('IPFS')
-    i = 0
+    #config_dict = get_config_dict('IPFS')
+    #i = 0
     error_found = True
     while error_found:
         try:
             _response, _status_code, response_dict = execute_request(url_key="id")
             error_found = False
-        except CommunicationsError as e:
-            i += 1
-            sleep(int(config_dict["connect_retry_delay"]))
-            if i > (int(config_dict["connect_retries"])):
-                raise CommunicationsError(e)
+        except CommunicationsError:  # noqa: TRY203
+            #i += 1
+            #sleep(int(config_dict["connect_retry_delay"]))
+            #if i > (int(config_dict["connect_retries"])):
+            #    raise CommunicationsError(e)
+            raise
+        except ConnectionError:  # noqa: TRY203
+            raise
+        except RequestException:  # noqa: TRY203
+            raise
+            
+            #add_log(
+            #    process=call_stack,
+            #    peer_type=f"comm_status {status_code}",
+            #    msg=f"Wait on IPFS failing with {e}",
+            #)
+            #raise CommunicationsError('Verify IPFS is running.')
+        
     try:
         test_ipfs_version(call_stack, response_dict)
     except UnSupportedIPFSVersionError:  # noqa: TRY203

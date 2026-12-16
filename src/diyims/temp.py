@@ -2,6 +2,7 @@
 #from rich import print
 import json
 from pathlib import Path
+from shutil import copyfile
 
 #from sqlmodel import Session, col, create_engine, insert, select
 from sqlalchemy import create_engine, delete, insert
@@ -11,7 +12,48 @@ from diyims.path_utils import get_path_dict
 from diyims.sqlmodels import Config
 
 
-def test():
+def install_files():
+    from importlib.resources import files
+    path_dict = get_path_dict()
+    if path_dict['path_type'] == 'win32':
+        src = files("diyims").joinpath("run_diyims.bat")
+        dst = Path(path_dict['home_path']).joinpath('run_diyims.bat')
+        copyfile(src, dst)
+        src = files("diyims").joinpath("shutdown_diyims.bat")
+        dst = Path(path_dict['home_path']).joinpath('shutdown_diyims.bat')
+        copyfile(src, dst)
+        src = files("diyims").joinpath("run_ipfs.bat")
+        dst = Path(path_dict['home_path']).joinpath('run_ipfs.bat')
+        copyfile(src, dst)
+        src = files("diyims").joinpath("shutdown_ipfs.bat")
+        dst = Path(path_dict['home_path']).joinpath('shutdown_ipfs.bat')
+        copyfile(src, dst)
+
+    elif path_dict['path_type'] == 'linux':
+        src = files("diyims").joinpath("run_diyims.sh")
+        dst = Path(path_dict['home_path']).joinpath('run_diyims.sh')
+        copyfile(src, dst)
+        dst.chmod(0o755)
+        src = files("diyims").joinpath("shutdown_diyims.sh")
+        dst = Path(path_dict['home_path']).joinpath('shutdown_diyims.sh')
+        copyfile(src, dst)
+        dst.chmod(0o755)
+        src = files("diyims").joinpath("run_ipfs.sh")
+        dst = Path(path_dict['home_path']).joinpath('run_ipfs.sh')
+        copyfile(src, dst)
+        dst.chmod(0o755)
+        src = files("diyims").joinpath("shutdown_ipfs.sh")
+        dst = Path(path_dict['home_path']).joinpath('shutdown_ipfs.sh')
+        copyfile(src, dst)
+        dst.chmod(0o755)
+        src = files("diyims").joinpath("crontab.txt")
+        dst = Path(path_dict['home_path']).joinpath('crontab.txt')
+        copyfile(src, dst)
+    
+    
+    
+
+def load_config():
     path_dict = get_path_dict()
     sqlite_file_name = path_dict["db_file"]
     sqlite_url = f"sqlite:///{sqlite_file_name}"
@@ -22,7 +64,7 @@ def test():
     
     data['config_file'] = [
     {"section": "Common", "key": "sql_timeout", "value": "60", "comment": ""},
-    {"section": "Common", "key": "wait_before_startup", "value": "0", "comment": ""},
+    {"section": "Common", "key": "wait_before_startup", "value": "30", "comment": ""},
     {"section": "Common", "key": "max_intervals", "value": "9999", "comment": ""},
     {"section": "Common", "key": "shutdown_time", "value": "99:99:99", "comment": ""},
     {"section": "Common", "key": "q_server_port", "value": "50000", "comment": ""},
@@ -85,10 +127,10 @@ def test():
     {"section": "Peer_Monitor", "key": "wait_time", "value": "600", "comment": ""},
     ]
     
-    #stmt = delete(Config)
-    #with Session(engine) as session:
-    #    session.execute(stmt)
-    #    session.commit()
+    stmt = delete(Config)
+    with Session(engine) as session:
+        session.execute(stmt)
+        session.commit()
     
     with Session(engine) as session:
         session.execute(insert(Config), data["config_file"])
@@ -126,4 +168,4 @@ if __name__ == "__main__":
     #set_start_method("spawn")
 
     #test()
-    complete_publish_config_table('cmd')
+    install_files()

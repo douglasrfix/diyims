@@ -3,6 +3,13 @@ from datetime import UTC, datetime, timedelta
 
 #from pathlib import Path
 from dateutil.parser import parse
+from requests.exceptions import (
+    ConnectionError,
+    #ConnectTimeout,
+    #HTTPError,
+    #ReadTimeout,
+    #RequestException,
+)
 from sqlalchemy.exc import NoResultFound
 from sqlmodel import Session, create_engine, select
 
@@ -15,7 +22,7 @@ from diyims.config_utils import (
     #get_shutdown_config_dict,
 )
 from diyims.error_classes import (
-    CommunicationsError,
+    #CommunicationsError,
     IPFSIDDoesNotMatchPeerTableID,
     UnSupportedIPFSVersionError,
 )
@@ -35,8 +42,10 @@ def verify_peerID(call_stack) -> dict:
         # print(wait_dict.keys())
     except UnSupportedIPFSVersionError:  # noqa: TRY203
         raise
-    except CommunicationsError:  # noqa: TRY203
+    except ConnectionError:  # noqa: TRY203
         raise
+    #except CommunicationsError:
+    #    raise
     path_dict = get_path_dict()
     connect_path = path_dict["db_file"]
     db_url = f"sqlite:///{connect_path}"
@@ -52,7 +61,9 @@ def verify_peerID(call_stack) -> dict:
         try:
             session.exec(statement).one()
         except NoResultFound:
-            raise IPFSIDDoesNotMatchPeerTableID("")
+            #pass
+            raise IPFSIDDoesNotMatchPeerTableID(" ")
+            
 
     return wait_dict  # wait_dict contains the full ipfs "id" command response
 

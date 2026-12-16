@@ -10,12 +10,13 @@ from sqlmodel import Session, SQLModel, create_engine, select, text
 from diyims.config_utils import get_config_dict
 from diyims.error_classes import (
     ApplicationNotInstalledError,
+    #IPFSIDDoesNotMatchPeerTableID,
     PreExistingInstallationError,
-    UnSupportedIPFSVersionError,
+    #UnSupportedIPFSVersionError,
 )
-from diyims.general_utils import get_agent, get_DTS, verify_peerID
+from diyims.general_utils import get_agent, get_DTS
 from diyims.header_utils import ipfs_header_add
-from diyims.ipfs_utils import get_url_dict
+from diyims.ipfs_utils import get_url_dict, wait_on_ipfs
 from diyims.path_utils import get_path_dict, get_unique_file
 from diyims.platform_utils import get_python_version, test_os_platform
 from diyims.py_version_dep import get_car_path
@@ -48,6 +49,7 @@ def create(call_stack):
         print("DB Schema creation successful.")
         session.commit()
     #return
+    
 
 
 def init(call_stack):
@@ -69,10 +71,12 @@ def init(call_stack):
     #    config_dict["log_file"],
     #    "none",
     # )
-    try:
-        wait_dict = verify_peerID(call_stack)
-    except UnSupportedIPFSVersionError:  # noqa: TRY203
-        raise
+    #try:
+    wait_dict = wait_on_ipfs(call_stack) # Need to fix this error handling
+    #except UnSupportedIPFSVersionError:
+    #    raise
+    #except IPFSIDDoesNotMatchPeerTableID: # Tolerated during install
+    #    pass
 
     # TODO:use verify id below and order operations to minimize function calls
 
@@ -145,7 +149,8 @@ def init(call_stack):
     try:
         Path(proto_file_path).unlink()
     except FileNotFoundError:
-        pass
+        print('unlink failed 1')
+        #pass
     # a signature valid means that the file was signed by the key pair using this public key.
     # In fact any file with the same contents will result in a positive result
     #
@@ -278,10 +283,10 @@ def init(call_stack):
                 call_stack=call_stack,
             )
         )
-        try:
-            Path(proto_file_path).unlink()
-        except FileNotFoundError:
-            pass
+    try:
+        Path(proto_file_path).unlink()
+    except FileNotFoundError:
+        print('unlink failed 2')
    
     with Session(engine) as session:
         session.add(peer_row)
@@ -400,10 +405,10 @@ def init(call_stack):
             call_stack=call_stack,
             http_500_ignore=False,
         )
-        try:
-            Path(proto_file_path).unlink()
-        except FileNotFoundError:
-            pass
+    try:
+        Path(proto_file_path).unlink()
+    except FileNotFoundError:
+        print('unlink failed 3')
 
     object_CID = response_dict["Hash"]  # new peer row cid
     object_type = "telemetry_entry"

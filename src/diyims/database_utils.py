@@ -6,6 +6,7 @@ def sync_ipfs_agent_table():
     from diyims.sqlmodels import IPFS_Agents
 
     # Tested Versions
+    kubo_0432 = IPFS_Agents(agent_id="kubo/0.43.2")
     kubo_0431 = IPFS_Agents(agent_id="kubo/0.43.1")
     kubo_0430 = IPFS_Agents(agent_id="kubo/0.43.0")
     kubo_0420 = IPFS_Agents(agent_id="kubo/0.42.0")
@@ -18,6 +19,11 @@ def sync_ipfs_agent_table():
     db_url = f"sqlite:///{connect_path}"
     engine = create_engine(db_url, echo=False, connect_args={"timeout": 10})
 
+    stmt = delete(IPFS_Agents)
+    with Session(engine) as session:
+        session.exec(stmt)
+        session.commit()
+
     # statement = select(IPFS_Agents)
     statement = delete(IPFS_Agents)
 
@@ -26,6 +32,7 @@ def sync_ipfs_agent_table():
         session.commit()
 
     with Session(engine) as session:
+        session.add(kubo_0432)
         session.add(kubo_0431)
         session.add(kubo_0430)
         session.add(kubo_0420)

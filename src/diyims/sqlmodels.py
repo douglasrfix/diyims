@@ -133,4 +133,22 @@ class Peer_Entry_Stream(SQLModel, table=True):
     local_insert_DTS: str = Field(primary_key=True)
     origin_insert_DTS: str | None # when peer of peer type PLW was discovered with status NCP
     local_peer_type: str
+
+class Peer_Address(SQLModel, table=True):
+    peer_ID: str = Field(primary_key=True)
+    multiaddress: str | None = None
+    insert_DTS: str
+    address_ignored: bool
+    ignored_reason: str | None = None
+    address_string: str = Field(primary_key=True)
+    address_type: str | None = None
+    address_source: str
+    address_global: bool
+    in_use: bool | None = False
+    connect_DTS: str | None = None
+    peering_add_DTS: str | None = None
+    dis_connect_DTS: str | None = None
+    peering_remove_DTS: str | None = None
+    reset_DTS: str | None = None
+    available: bool
     

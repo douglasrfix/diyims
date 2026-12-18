@@ -53,6 +53,7 @@ def test():
     {"section": "Scheduler", "key": "worker_pool", "value": "9", "comment": ""},
     {"section": "Scheduler", "key": "shutdown_delay", "value": "0", "comment": ""},
     {"section": "Scheduler", "key": "submit_delay", "value": "15", "comment": ""},
+    {"section": "Scheduler", "key": "start_up_delay", "value": "30", "comment": ""},
     {"section": "Scheduler", "key": "start_up_provide_enabled", "value": "1", "comment": ""},
     {"section": "Clean_Up", "key": "hours_to_delay", "value": "1", "comment": ""},
     {"section": "Clean_Up", "key": "log_file", "value": "clean_up.log", "comment": ""},

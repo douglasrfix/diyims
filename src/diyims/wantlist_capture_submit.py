@@ -15,6 +15,7 @@ from diyims.general_utils import (
     set_controls,
     shutdown_query,
 )
+from diyims.ipfs_utils import capture_id_addresses, peer_connect, peer_disconnect
 from diyims.logger_utils import add_log
 from diyims.path_utils import get_path_dict
 from diyims.sqlmodels import Peer_Table
@@ -213,6 +214,8 @@ def capture_wantlist_peers(
     SetControlsReturn: SetControlsReturn,
 ) -> tuple[str, int]:
     call_stack = call_stack + ":capture_wantlist_peers"
+    logging_enabled=SetControlsReturn.logging_enabled
+    debug_enabled=SetControlsReturn.debug_enabled
     path_dict = get_path_dict()
     sqlite_file_name = path_dict["db_file"]
     sqlite_url = f"sqlite:///{sqlite_file_name}"
@@ -244,8 +247,23 @@ def capture_wantlist_peers(
     for peer_row in peer_list:
         if shutdown_query(call_stack):
             break
-
+       
         peer_ID = peer_row.peer_ID
+
+        address_source = "WCI"
+        capture_id_addresses(
+            call_stack,
+            address_source,
+            peer_ID,
+            logging_enabled,
+            debug_enabled,
+            engine,
+        )
+
+        peer_connect(call_stack,
+                peer_ID,
+                SetControlsReturn)
+
         
         statement = (
             select(Peer_Table).where(Peer_Table.peer_ID == peer_ID)
@@ -370,6 +388,10 @@ def capture_wantlist_peers(
                 '''
             else:
                 peers_processed += 1
+
+            peer_disconnect(call_stack,
+                peer_ID,
+                SetControlsReturn,)
         else:
             pool.apply_async(wantlist_capture_process_main, args=(Args))
             log_string = f"Peer id {peer_ID} submitted."

@@ -13,9 +13,9 @@ from diyims.error_classes import (
     PreExistingInstallationError,
     UnSupportedIPFSVersionError,
 )
-from diyims.general_utils import get_agent, get_DTS, verify_peerID
+from diyims.general_utils import get_agent, get_DTS
 from diyims.header_utils import ipfs_header_add
-from diyims.ipfs_utils import get_url_dict
+from diyims.ipfs_utils import get_url_dict, wait_on_ipfs
 from diyims.path_utils import get_path_dict, get_unique_file
 from diyims.platform_utils import get_python_version, test_os_platform
 from diyims.py_version_dep import get_car_path
@@ -70,7 +70,7 @@ def init(call_stack):
     #    "none",
     # )
     try:
-        wait_dict = verify_peerID(call_stack)
+        wait_dict = wait_on_ipfs(call_stack)
     except UnSupportedIPFSVersionError:  # noqa: TRY203
         raise
 
@@ -278,10 +278,13 @@ def init(call_stack):
                 call_stack=call_stack,
             )
         )
+        
         try:
             Path(proto_file_path).unlink()
         except FileNotFoundError:
             pass
+        except PermissionError:
+            pass # file in use by another process
    
     with Session(engine) as session:
         session.add(peer_row)
@@ -404,6 +407,8 @@ def init(call_stack):
             Path(proto_file_path).unlink()
         except FileNotFoundError:
             pass
+        except PermissionError:
+            pass # file in use by another process
 
     object_CID = response_dict["Hash"]  # new peer row cid
     object_type = "telemetry_entry"

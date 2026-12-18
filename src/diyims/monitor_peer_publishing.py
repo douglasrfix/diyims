@@ -17,6 +17,7 @@ from diyims.inbound_event_managers import (
     peer_manager,
     telemetry_manager,
 )
+from diyims.ipfs_utils import capture_id_addresses, peer_connect, peer_disconnect
 from diyims.logger_utils import add_log
 from diyims.path_utils import get_path_dict
 from diyims.requests_utils import execute_request
@@ -42,6 +43,8 @@ def monitor_peer_publishing_main(call_stack: str) -> None:
     call_stack = call_stack + ":monitor_peer_publishing"
     config_dict = get_config_dict('Peer_Monitor')
     set_controls_return = set_controls(call_stack, config_dict)
+    debug_enabled = SetControlsReturn.debug_enabled
+    logging_enabled = SetControlsReturn.logging_enabled
     set_self_return = set_self()
 
     path_dict = get_path_dict()
@@ -89,7 +92,19 @@ def monitor_peer_publishing_main(call_stack: str) -> None:
         for peer in peer_list:
             if shutdown_query(call_stack):
                 break
-
+            peer_ID = peer.peer_ID
+            address_source = "MPI"
+            capture_id_addresses(
+                call_stack,
+                address_source,
+                peer_ID,
+                logging_enabled,
+                debug_enabled,
+                engine,
+            )
+            peer_connect(call_stack,
+                            peer_ID,
+                            SetControlsReturn)
             
             _response, status_code, response_dict = resolve_peer(call_stack, set_self_return, set_controls_return, peer)
             if status_code != 200:
@@ -181,7 +196,9 @@ def monitor_peer_publishing_main(call_stack: str) -> None:
                 # # out_bound.put_nowait("wake up")
                     
                 # out_bound.put_nowait("wake up")
-                
+            peer_disconnect(call_stack,
+                                        peer_ID,
+                                        SetControlsReturn)    
         try:  # peer list completed
             if set_controls_return.queues_enabled:
                 in_bound.get(

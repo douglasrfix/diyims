@@ -1,3 +1,4 @@
+
 import json
 import os
 from datetime import datetime
@@ -17,6 +18,7 @@ from diyims.general_utils import (
     set_self,
     shutdown_query,
 )
+from diyims.ipfs_utils import capture_id_addresses, capture_provider_addresses
 from diyims.logger_utils import add_log
 from diyims.path_utils import get_path_dict
 from diyims.requests_utils import execute_request
@@ -350,6 +352,7 @@ def decode_findprovs_structure(
         line_list.append(line)  # noqa: PERF402
 
     for line in line_list:
+        #address_available = False
         decoded_line = line.decode("utf-8")
         line_dict = json.loads(decoded_line)
         if line_dict["Type"] == 4:
@@ -380,6 +383,7 @@ def decode_findprovs_structure(
                             peer_type="status",
                             msg=msg,
                         )
+                    address_list = peer_dict["Addrs"]
 
                     peer_maint_dict = {}
                     peer_maint_dict["peer_ID"] = peer_ID
@@ -429,6 +433,24 @@ def decode_findprovs_structure(
                             except IntegrityError:
                                 pass
 
+                capture_provider_addresses(
+                    call_stack,
+                    address_list,
+                    peer_ID,
+                    logging_enabled,
+                    debug_enabled,
+                    engine,
+                )
+                address_source = "CPI"
+                capture_id_addresses(
+                    call_stack,
+                    address_source,
+                    peer_ID,
+                    logging_enabled,
+                    debug_enabled,
+                    engine,
+                )
+
     log_string = f"{found} providers found, {added} added."
     if debug_enabled:
         add_log(
@@ -438,6 +460,7 @@ def decode_findprovs_structure(
         )
 
     return status_code, found, added
+
 
 
 if __name__ == "__main__":

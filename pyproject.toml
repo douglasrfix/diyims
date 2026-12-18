@@ -1,6 +1,6 @@
 [project]
 name = "diyims"
-version = "0.0.0a274"
+version = "0.0.0a286"
 description = "DIY Independent Media Services"
 readme = "README.md"
 authors = [

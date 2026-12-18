@@ -33,6 +33,7 @@ def scheduler_main(call_stack, roaming):
 
     call_stack = call_stack + ":scheduler_main"
     config_dict = get_config_dict('Scheduler')
+    sleep(int(config_dict["start_up_delay"]))
     SetControlsReturn = set_controls(call_stack, config_dict)
 
     try:
